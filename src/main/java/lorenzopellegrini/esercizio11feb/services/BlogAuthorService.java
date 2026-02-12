@@ -2,7 +2,7 @@ package lorenzopellegrini.esercizio11feb.services;
 
 import lorenzopellegrini.esercizio11feb.ecxeptions.NotFoundException;
 import lorenzopellegrini.esercizio11feb.entities.BlogAuthor;
-import lorenzopellegrini.esercizio11feb.payloads.BlogAuthorPayload;
+import lorenzopellegrini.esercizio11feb.payloads.BlogAuthorPayloadDTO;
 import lorenzopellegrini.esercizio11feb.repositories.BlogAuthorRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -21,28 +21,43 @@ public class BlogAuthorService {
 
     public BlogAuthor findById(long id) {
         return blogAuthorRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException(id));
+                .orElseThrow(() -> new NotFoundException("Autore con id " + id + " non trovato"));
     }
 
-    public BlogAuthor save(BlogAuthorPayload payload) {
+    public BlogAuthor save(BlogAuthorPayloadDTO payload) {
         BlogAuthor newAuthor = new BlogAuthor();
-        newAuthor.setNome(payload.getNome());
-        newAuthor.setCognome(payload.getCognome());
-        newAuthor.setAvatar(payload.getAvatar());
-        newAuthor.setEmail(payload.getEmail());
-        newAuthor.setTempoDiLettura(payload.getTempoDiLettura());
+        newAuthor.setNome(payload.nome());
+        newAuthor.setCognome(payload.cognome());
+
+        // Se non viene fornito un avatar, ne generiamo uno automaticamente
+        String avatarUrl = payload.avatar();
+        if (avatarUrl == null || avatarUrl.isEmpty()) {
+            avatarUrl = "https://ui-avatars.com/api/?name=" +
+                    payload.nome() + "+" + payload.cognome();
+        }
+        newAuthor.setAvatar(avatarUrl);
+
+        newAuthor.setEmail(payload.email());
+        newAuthor.setTempoDiLettura(payload.tempoDiLettura());
 
         return blogAuthorRepository.save(newAuthor);
     }
 
-    public BlogAuthor update(long id, BlogAuthorPayload payload) {
+    public BlogAuthor update(long id, BlogAuthorPayloadDTO payload) {
         BlogAuthor found = this.findById(id);
 
-        found.setNome(payload.getNome());
-        found.setCognome(payload.getCognome());
-        found.setAvatar(payload.getAvatar());
-        found.setEmail(payload.getEmail());
-        found.setTempoDiLettura(payload.getTempoDiLettura());
+        found.setNome(payload.nome());
+        found.setCognome(payload.cognome());
+
+        String avatarUrl = payload.avatar();
+        if (avatarUrl == null || avatarUrl.isEmpty()) {
+            avatarUrl = "https://ui-avatars.com/api/?name=" +
+                    payload.nome() + "+" + payload.cognome();
+        }
+        found.setAvatar(avatarUrl);
+
+        found.setEmail(payload.email());
+        found.setTempoDiLettura(payload.tempoDiLettura());
 
         return blogAuthorRepository.save(found);
     }

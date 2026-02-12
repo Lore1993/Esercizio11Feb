@@ -1,10 +1,11 @@
 package lorenzopellegrini.esercizio11feb.controllers;
 
 import lorenzopellegrini.esercizio11feb.entities.BlogAuthor;
-import lorenzopellegrini.esercizio11feb.payloads.BlogAuthorPayload;
+import lorenzopellegrini.esercizio11feb.payloads.BlogAuthorPayloadDTO;
 import lorenzopellegrini.esercizio11feb.services.BlogAuthorService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -28,12 +29,12 @@ public class BlogAuthorController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public BlogAuthor create(@RequestBody BlogAuthorPayload payload) {
+    public BlogAuthor create(@RequestBody @Validated BlogAuthorPayloadDTO payload) {
         return blogAuthorService.save(payload);
     }
 
     @PutMapping("/{id}")
-    public BlogAuthor update(@PathVariable long id, @RequestBody BlogAuthorPayload payload) {
+    public BlogAuthor update(@PathVariable long id, @RequestBody @Validated BlogAuthorPayloadDTO payload) {
         return blogAuthorService.update(id, payload);
     }
 
